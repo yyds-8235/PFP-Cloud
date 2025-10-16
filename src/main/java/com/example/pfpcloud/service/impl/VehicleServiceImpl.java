@@ -148,34 +148,4 @@ public class VehicleServiceImpl implements VehicleService {
                 .collect(Collectors.toList());
     }
 
-    @Override
-    public List<VehicleVO> getVehiclesByLocation(Double minLng, Double maxLng, Double minLat, Double maxLat) {
-        LambdaQueryWrapper<Vehicle> wrapper = new LambdaQueryWrapper<>();
-        wrapper.between(Vehicle::getLongitude, minLng, maxLng)
-                .between(Vehicle::getLatitude, minLat, maxLat);
-
-        List<Vehicle> vehicles = vehicleMapper.selectList(wrapper);
-        return vehicles.stream()
-                .map(VehicleVO::fromEntity)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public boolean updateVehicleLocation(Long vehicleId, Double longitude, Double latitude) {
-        LambdaUpdateWrapper<Vehicle> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(Vehicle::getId, vehicleId)
-                .set(Vehicle::getLongitude, longitude)
-                .set(Vehicle::getLatitude, latitude);
-
-        return vehicleMapper.update(null, wrapper) > 0;
-    }
-
-    @Override
-    public boolean updateVehicleStatus(Long vehicleId, String status) {
-        LambdaUpdateWrapper<Vehicle> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.eq(Vehicle::getId, vehicleId)
-                .set(Vehicle::getStatus, status);
-
-        return vehicleMapper.update(null, wrapper) > 0;
-    }
 }

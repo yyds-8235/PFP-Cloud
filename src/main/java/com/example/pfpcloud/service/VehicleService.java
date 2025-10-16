@@ -43,18 +43,4 @@ public interface VehicleService {
      */
     List<VehicleVO> getAllVehicles();
 
-    /**
-     * 根据坐标范围查询车辆
-     */
-    List<VehicleVO> getVehiclesByLocation(Double minLng, Double maxLng, Double minLat, Double maxLat);
-
-    /**
-     * 更新车辆位置
-     */
-    boolean updateVehicleLocation(Long vehicleId, Double longitude, Double latitude);
-
-    /**
-     * 更新车辆状态
-     */
-    boolean updateVehicleStatus(Long vehicleId, String status);
 }
