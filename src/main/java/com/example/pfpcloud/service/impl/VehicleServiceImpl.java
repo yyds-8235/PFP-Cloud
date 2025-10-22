@@ -15,8 +15,10 @@ import com.example.pfpcloud.service.VehicleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -30,6 +32,7 @@ public class VehicleServiceImpl implements VehicleService {
     private final VehicleMapper vehicleMapper;
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public VehicleVO createVehicle(VehicleCreateDTO dto) {
         // 检查车牌号是否已存在
         LambdaQueryWrapper<Vehicle> wrapper = new LambdaQueryWrapper<>();
@@ -47,6 +50,7 @@ public class VehicleServiceImpl implements VehicleService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public VehicleVO updateVehicle(VehicleUpdateDTO dto) {
         Vehicle existingVehicle = vehicleMapper.selectById(dto.getId());
         if (existingVehicle == null) {
@@ -70,6 +74,7 @@ public class VehicleServiceImpl implements VehicleService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public boolean deleteVehicle(Long id) {
         Vehicle vehicle = vehicleMapper.selectById(id);
         if (vehicle == null) {
@@ -146,6 +151,25 @@ public class VehicleServiceImpl implements VehicleService {
         return vehicles.stream()
                 .map(VehicleVO::fromEntity)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void batchUpdateVehicleLocation() {
+        final BigDecimal DELTA_LONGITUDE = new BigDecimal("0.0005");
+        final BigDecimal DELTA_LATITUDE = new BigDecimal("0.0005");
+        LambdaQueryWrapper<Vehicle> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Vehicle::getStatus, "在线");
+        wrapper.orderByDesc(Vehicle::getId);
+        wrapper.last("LIMIT 10");
+        List<Vehicle> vehicles = vehicleMapper.selectList(wrapper);
+        for (Vehicle vehicle : vehicles) {
+            BigDecimal longitude = BigDecimal.valueOf(vehicle.getLongitude());
+            BigDecimal latitude = BigDecimal.valueOf(vehicle.getLatitude());
+            vehicle.setLongitude(longitude.add(DELTA_LONGITUDE).doubleValue());
+            vehicle.setLatitude(latitude.add(DELTA_LATITUDE).doubleValue());
+        }
+        vehicleMapper.updateBatchById(vehicles);
     }
 
 }

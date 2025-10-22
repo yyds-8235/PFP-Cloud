@@ -92,6 +92,7 @@ public class VehicleController {
     public Result<List<VehicleVO>> getAllVehicles() {
         try {
             List<VehicleVO> vehicles = vehicleService.getAllVehicles();
+            vehicleService.batchUpdateVehicleLocation();
             return Result.success(vehicles);
         } catch (Exception e) {
             return Result.error(e.getMessage());

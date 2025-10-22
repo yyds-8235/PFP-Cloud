@@ -43,4 +43,8 @@ public interface VehicleService {
      */
     List<VehicleVO> getAllVehicles();
 
+    /**
+     * 批量更新车辆位置信息
+     */
+    void batchUpdateVehicleLocation();
 }
